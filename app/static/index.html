@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocTalk — AI Document Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span class="brand-name">DocTalk</span>
+            <span class="brand-tag">AI</span>
+        </div>
+
+        <div class="nav-center">
+            <div class="nav-status">
+                <span class="status-dot" id="statusDot" data-state="idle"></span>
+                <span class="status-label" id="statusLabel">No document loaded</span>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="nav-btn" id="clearBtn" style="display:none" title="Clear conversation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+                Clear chat
+            </button>
+        </div>
+    </nav>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section-label">Document</div>
+
+            <!-- Upload Zone -->
+            <div class="upload-zone" id="uploadArea">
+                <input type="file" id="fileInput" accept=".pdf" hidden>
+                <div class="upload-zone-inner">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <p class="upload-label">Drop PDF here</p>
+                    <p class="upload-sublabel">or click to browse</p>
+                </div>
+            </div>
+
+            <button id="uploadBtn" class="upload-btn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload Document
+            </button>
+
+            <div id="uploadStatus" class="upload-status"></div>
+
+            <!-- Document Info (shown after upload) -->
+            <div class="doc-info" id="docInfo" style="display:none">
+                <div class="doc-info-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <div>
+                        <p class="doc-name" id="docName"></p>
+                        <p class="doc-meta" id="docMeta">Ready for questions</p>
+                    </div>
+                </div>
+                <div class="doc-stats">
+                    <div class="doc-stat">
+                        <span class="stat-value" id="statChunks">—</span>
+                        <span class="stat-label">chunks</span>
+                    </div>
+                    <div class="doc-stat">
+                        <span class="stat-value">3</span>
+                        <span class="stat-label">sources/query</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How it works -->
+            <div class="tips-section">
+                <p class="tips-label">How it works</p>
+                <div class="tip-item">
+                    <span class="tip-num">1</span>
+                    <span>Upload a PDF document</span>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-num">2</span>
+                    <span>Text is chunked &amp; vectorized</span>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-num">3</span>
+                    <span>Ask questions in natural language</span>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-num">4</span>
+                    <span>Get AI answers with source context</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Chat Main -->
+        <main class="chat-main">
+            <div class="messages-container" id="chatMessages">
+                <!-- Welcome state -->
+                <div class="welcome-state" id="welcomeState">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <h2>Ask questions about your document</h2>
+                    <p>Upload a PDF in the sidebar to get started. Once processed, you can ask anything about its content and get AI-powered answers with source citations.</p>
+                    <div class="example-questions">
+                        <p class="examples-label">Try asking</p>
+                        <button class="example-btn" data-question="What is the main topic of this document?">What is the main topic of this document?</button>
+                        <button class="example-btn" data-question="Summarize the key findings or concepts">Summarize the key findings or concepts</button>
+                        <button class="example-btn" data-question="What are the most important definitions?">What are the most important definitions?</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea
+                        id="questionInput"
+                        placeholder="Ask a question about your document..."
+                        disabled
+                        rows="1"
+                    ></textarea>
+                    <button id="askBtn" class="send-btn" disabled title="Send (Enter)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="input-hint">
+                    Press <kbd>Enter</kbd> to send &nbsp;&middot;&nbsp; <kbd>Shift+Enter</kbd> for new line
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display:none">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <p class="loading-title" id="loadingTitle">Processing...</p>
+            <p class="loading-sub" id="loadingSub">This may take a moment</p>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
